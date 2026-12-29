@@ -19,7 +19,9 @@ include = [
 python = "^3.10"
 boto3 = "^1.21.7"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
+moto = {version = "^5.0", extras = ["s3", "sts"]}
 
 [tool.poetry.scripts]
 cloudsaga = "cloudsaga.cloudsaga:main"
