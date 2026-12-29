@@ -111,6 +111,7 @@ def s3_check(unique_end):
     try:
         account_number = sts.get_caller_identity()["Account"]
         s3=boto3.client('s3')
+        bucket_name = 'cloudsaga-permission-test-' + account_number + '-' + unique_end
         logging.info("Listing S3 Buckets...")
         logging.info("ListBuckets API Call")
         buckets=s3.list_buckets()
@@ -118,29 +119,29 @@ def s3_check(unique_end):
         logging.info("CreateBucket API Call")
         if region == 'us-east-1':
             new_bucket = s3.create_bucket(
-                Bucket='cloudsaga-permission-test-' + account_number + '-' + unique_end
+                Bucket=bucket_name
             )
         else:
             new_bucket = s3.create_bucket(
-                Bucket='cloudsaga-permission-test-' + account_number + '-' + unique_end,
+                Bucket=bucket_name,
                 CreateBucketConfiguration={
                     'LocationConstraint': region
                 }
             )
-        logging.info("S3 Bucket cloudsaga-permission-test-" + account_number + "-" + unique_end + " created. Please ensure this bucket is deleted after the CloudSaga exercise has been completed, as it is publicly accessible.")
+        logging.info("S3 Bucket " + bucket_name + " created. Please ensure this bucket is deleted after the CloudSaga exercise has been completed, as it is publicly accessible.")
         # logging.info("PutBucketLogging API Call")
         # bucket_logging = s3.put_bucket_logging(
-        #     Bucket='cloudsaga-permission-test-' + account_number,
+        #     Bucket=bucket_name,
         #     BucketLoggingStatus={
         #         'LoggingEnabled': {
-        #             'TargetBucket': 'cloudsaga-permission-test-' + account_number,
+        #             'TargetBucket': bucket_name,
         #             'TargetPrefix': 'cloudsagas3logs'
         #         }
         #     }
         # )
         logging.info("PutPublicAccessBlock API Call")
         bucket_private = s3.put_public_access_block(
-            Bucket='cloudsaga-permission-test-' + account_number,
+            Bucket=bucket_name,
             PublicAccessBlockConfiguration={
                 'BlockPublicAcls': True,
                 'IgnorePublicAcls': True,
@@ -150,7 +151,7 @@ def s3_check(unique_end):
         )
         logging.info("DeletePublicAccessBlock API Call")
         delete_public=s3.delete_public_access_block(
-            Bucket='cloudsaga-permission-test-' + account_number,
+            Bucket=bucket_name,
         )
         logging.info("S3 Check Completed.")
     except Exception as exception_handle:
